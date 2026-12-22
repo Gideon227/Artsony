@@ -14,14 +14,12 @@ const baseSchema = z.object({
   postal_code: optionalText(20),
   country_code: z.string().length(2, 'Select a country').optional(),
   save_address: z.boolean().optional(),
-  delivery_speed: z.enum(['STANDARD', 'EXPRESS', 'PRIORITY']),
 })
 
 const SHIPPING_REQUIRED = [
   ['address_line_1', 'Address is required'],
   ['city', 'City is required'],
   ['state', 'State / Province is required'],
-  ['postal_code', 'Postal code is required'],
   ['country_code', 'Select a country'],
 ] as const
 

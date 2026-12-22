@@ -21,6 +21,7 @@ import { useDownloadInvoice } from '@/hooks/use-physical-order'
 import { BUYER_ARTIST_CANCELLABLE_STATES } from '@/types/order'
 import type { PhysicalOrderDetailView } from '@/types/physical-order'
 import Image from 'next/image'
+import { TrackingLink } from '../components/tracking-link'
 
 interface Props {
   data: PhysicalOrderDetailView
@@ -107,7 +108,13 @@ export function MobileLiveDetail({ data, onClose, onRefresh, isRefreshing }: Pro
 
         <PillField label="Courier" value={physical.courier_name ?? '—'} align="center" />
         <PillField label="Service Type" value={physical.courier_service_type ?? '—'} align="center" />
-        {physical.tracking_id && <PillField label="Tracking ID" value={physical.tracking_id} align="center" />}
+        {physical.tracking_id && (
+          <PillField
+            label="Tracking ID"
+            value={<TrackingLink trackingId={physical.tracking_id} trackingUrl={physical.tracking_url} className="text-info-500" />}
+            align="center"
+          />
+        )}
 
         <div className="flex min-w-0 flex-col gap-2">
           <span className="font-poppins text-body-xs tracking-wide text-gray-200">Last Updated</span>

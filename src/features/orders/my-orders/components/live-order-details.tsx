@@ -15,6 +15,7 @@ import { OrderActionsMenu, OrderActionsMenuItem } from '../ui/order-actions-menu
 import { CancelOrderFlow } from './cancel-order/cancel-order-flow'
 import { useDownloadInvoice } from '@/hooks/use-physical-order'
 import { BUYER_ARTIST_CANCELLABLE_STATES } from '@/types/order'
+import { TrackingLink } from './tracking-link'
 
 
 interface Props {
@@ -76,7 +77,14 @@ export function LiveOrderDetails({ query }: Props) {
                                         Order ID: <span className="text-info-500">{orderNumber}</span>
                                     </p>
                                     <p className="py-1 font-poppins text-gray-200 text-body-xs tracking-wide">
-                                        Tracking ID: <span className="text-info-500">{physical.tracking_id ?? 'Not assigned yet'}</span>
+                                        Tracking ID:{' '}
+                                        <span className="text-info-500">
+                                            {physical.tracking_id ? (
+                                                <TrackingLink trackingId={physical.tracking_id} trackingUrl={physical.tracking_url} />
+                                            ) : (
+                                                'Not assigned yet'
+                                            )}
+                                        </span>
                                     </p>
                                 </div>
                             </div>

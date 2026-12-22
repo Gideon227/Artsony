@@ -102,7 +102,7 @@ export type SellerSaleDetail = SellerSaleLine & {
 
 export type SellerSaleDetailResponse = CommerceApiSuccess<SellerSaleDetail>
 
-export type CourierServiceType = 'STANDARD' | 'EXPRESS' | 'OVERNIGHT' | 'ECONOMY'
+export type CourierServiceType = 'STANDARD' | 'EXPRESS' | 'OVERNIGHT' | 'ECONOMY' | 'PRIORITY'
 
 export type SaveShippingInput = {
   courier_name: string

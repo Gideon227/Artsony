@@ -24,7 +24,7 @@ interface LocalVariation {
   isExpanded: boolean;
   // Dimensions — persisted via sku as JSON
   length: string;
-  breadth:  string;       // ← was 'breadth', now matches DimensionsRow / PhysicalDetails
+  width:    string;
   height: string;
   weight: string;
 }
@@ -32,7 +32,7 @@ interface LocalVariation {
 // Encode/decode dimensions into sku so they survive store round-trips
 interface DimensionSku {
   length?: number;
-  breadth?:  number;
+  width?:  number;
   height?: number;
   weight?: number;
 }
@@ -40,7 +40,10 @@ interface DimensionSku {
 const encodeSku  = (d: DimensionSku): string => JSON.stringify(d)
 const decodeSku  = (sku: string | null): DimensionSku => {
   if (!sku) return {}
-  try { return JSON.parse(sku) } catch { return {} }
+  try {
+    const { breadth, ...rest } = JSON.parse(sku) as DimensionSku & { breadth?: number }
+    return { ...rest, width: rest.width ?? breadth }
+  } catch { return {} }
 }
 
 type VariantTypeKey = 'SIZE' | 'COLOR' | 'MATERIAL' | 'FRAMING' | 'EDITION'
@@ -94,7 +97,7 @@ export default function PhysicalArtVariable({
           stock:      opt.stock ?? 1,
           isExpanded: false,
           length:     dims.length ? String(dims.length) : '',
-          breadth:      dims.breadth  ? String(dims.breadth)  : '',
+          width:      dims.width  ? String(dims.width)  : '',
           height:     dims.height ? String(dims.height) : '',
           weight:     dims.weight ? String(dims.weight) : '',
         }
@@ -103,7 +106,7 @@ export default function PhysicalArtVariable({
     return [{
       uid: crypto.randomUUID(), label: '', price: '',
       stock: 1, isExpanded: true,
-      length: '', breadth: '', height: '', weight: '',
+      length: '', width: '', height: '', weight: '',
     }]
   })
 
@@ -116,7 +119,7 @@ export default function PhysicalArtVariable({
         // Encode dimensions into sku so they survive remounts
         sku: encodeSku({
           length: lv.length ? Number(lv.length) : undefined,
-          breadth:  lv.breadth  ? Number(lv.breadth)  : undefined,
+          width:  lv.width  ? Number(lv.width)  : undefined,
           height: lv.height ? Number(lv.height) : undefined,
           weight: lv.weight ? Number(lv.weight) : undefined,
         }),
@@ -143,7 +146,7 @@ export default function PhysicalArtVariable({
     const newVar: LocalVariation = {
       uid: crypto.randomUUID(), label: '', price: '',
       stock: 1, isExpanded: true,
-      length: '', breadth: '', height: '', weight: '',
+      length: '', width: '', height: '', weight: '',
     }
     const updated = [
       ...variations.map((v) => ({ ...v, isExpanded: false })),
@@ -365,7 +368,7 @@ function VariationCard({ item, onDelete, onToggle, onChange }: VariationCardProp
             <DimensionsRow
               values={{
                 length: item.length ? Number(item.length) : undefined,
-                breadth:  item.breadth  ? Number(item.breadth)  : undefined, // ← fixed: was breadth
+                width:  item.width  ? Number(item.width)  : undefined,
                 height: item.height ? Number(item.height) : undefined,
                 weight: item.weight ? Number(item.weight) : undefined,
               }}

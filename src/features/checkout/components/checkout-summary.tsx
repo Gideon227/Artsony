@@ -3,15 +3,22 @@
 import { useState } from 'react'
 import { Button, Checkbox } from '@/components'
 import { DynamicTooltip } from '@/components/ui/dynamic-tooltip'
+import { Skeleton } from '@/components/ui/skeleton'
 
 // Estimated blockchain network fee shown ahead of payment. It is the buyer's
 // own on-chain transaction cost, which the backend cannot know in advance.
 const ESTIMATED_NETWORK_FEE = 2.2
 
+export type ShippingFeeState =
+  | { status: 'idle' }
+  | { status: 'loading' }
+  | { status: 'error' }
+  | { status: 'ready'; amount: number }
+
 type Props = {
   subtotal: number
   currency: string
-  shippingFee: number | null
+  shipping: ShippingFeeState
   hasPhysical: boolean
   isSubmitting: boolean
   canSubmit: boolean
@@ -32,7 +39,7 @@ function SummaryRow({ label, children }: { label: string; children: React.ReactN
 export function CheckoutSummary({
   subtotal,
   currency,
-  shippingFee,
+  shipping,
   hasPhysical,
   isSubmitting,
   canSubmit,
@@ -40,7 +47,8 @@ export function CheckoutSummary({
 }: Props) {
   const [acknowledged, setAcknowledged] = useState(false)
 
-  const total = subtotal + (shippingFee ?? 0) + ESTIMATED_NETWORK_FEE
+  const shippingAmount = shipping.status === 'ready' ? shipping.amount : null
+  const total = hasPhysical && shippingAmount === null ? null : subtotal + (shippingAmount ?? 0) + ESTIMATED_NETWORK_FEE
 
   return (
     <div className="flex flex-col gap-5 lg:rounded-2xl lg:bg-secondary-50 lg:p-6">
@@ -55,7 +63,21 @@ export function CheckoutSummary({
 
             {hasPhysical && (
               <SummaryRow label="Shipping">
-                $ {(shippingFee ?? 0).toLocaleString('en-US')} {currency}
+                {shipping.status === 'loading' && (
+                  <>
+                    <Skeleton className="h-4 w-20" />
+                    <span className="sr-only">Loading shipping cost</span>
+                  </>
+                )}
+                {shippingAmount !== null && (
+                  <>
+                    $ {shippingAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}{' '}
+                    {currency}
+                  </>
+                )}
+                {(shipping.status === 'idle' || shipping.status === 'error') && (
+                  <span aria-label="Shipping cost not available yet">&mdash;</span>
+                )}
               </SummaryRow>
             )}
 
@@ -75,19 +97,25 @@ export function CheckoutSummary({
               Total
             </span>
             <span className="font-raleway text-body-m font-semibold text-primary-500 lg:text-body-xl">
-              ${' '}
-              {total.toLocaleString('en-US', {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-              })}{' '}
-              {currency}
+              {total === null ? (
+                <span aria-label="Total not available yet">&mdash;</span>
+              ) : (
+                <>
+                  ${' '}
+                  {total.toLocaleString('en-US', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}{' '}
+                  {currency}
+                </>
+              )}
             </span>
           </div>
 
           {hasPhysical && (
             <p className="font-poppins text-body-xxs leading-4 text-gray-200">
-              You&apos;re charged the item subtotal now. Final shipping cost is confirmed with the
-              seller once a courier is assigned.
+              Shipping is included in your payment. Delivery times are estimates and may vary by
+              carrier.
             </p>
           )}
         </div>

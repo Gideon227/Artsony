@@ -3,7 +3,7 @@ import CartContent from '@/features/cart/components/cart-content'
 
 const CartPage = () => {
   return (
-    <div className='bg-white'>
+    <div className='bg-white min-h-screen'>
       <Navbar />
       <CartContent />
     </div>

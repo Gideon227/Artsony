@@ -106,7 +106,7 @@ export function AlsoLikeSection() {
       </div>
 
       {/* Carousel Container - Using named group `group/carousel` to prevent interfering with ArtCard */}
-      <div className="relative w-full h-[420px] min-w-0 group/carousel">
+      <div className="relative w-full min-h-[420px] min-w-0 group/carousel max-lg:mb-24">
         <div ref={setViewportEl} className="relative w-full h-full overflow-hidden">
           
           {isLoading ? (

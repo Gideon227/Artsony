@@ -29,7 +29,7 @@ DimensionInput.displayName = "DimensionInput";
 
 // ADDED PROPS HERE
 interface DimensionsRowProps {
-  values: { length?: number; breadth?: number; height?: number; weight?: number };
+  values: { length?: number; width?: number; height?: number; weight?: number };
   onChange: (key: string, value: number) => void;
 }
 
@@ -43,8 +43,8 @@ export default function DimensionsRow({ values, onChange }: DimensionsRowProps) 
       />
       <DimensionInput 
         label="Breadth" 
-        value={values?.breadth || ""} 
-        onChange={(e) => onChange("breadth", Number(e.target.value))} 
+        value={values?.width || ""} 
+        onChange={(e) => onChange("width", Number(e.target.value))} 
       />
       <DimensionInput 
         label="Height" 

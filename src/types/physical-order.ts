@@ -24,7 +24,7 @@ export type TimelineStatus =
 
 export type DeliveryStatus = 'LIVE' | 'DELIVERED' | 'CANCELLED'
 export type RefundStatus = 'NONE' | 'PENDING' | 'PROCESSING' | 'COMPLETED' | 'FAILED' | 'PARTIAL'
-export type CourierServiceType = 'STANDARD' | 'EXPRESS' | 'OVERNIGHT' | 'ECONOMY'
+export type CourierServiceType = 'STANDARD' | 'EXPRESS' | 'OVERNIGHT' | 'ECONOMY' | 'PRIORITY'
 
 export type BuyerOrderView = 'all' | 'live' | 'delivered' | 'cancelled'
 export type ArtistOrderView = 'all' | 'live' | 'pending' | 'completed' | 'cancelled'
@@ -59,6 +59,7 @@ export type OrderItemPhysical = {
   courier_name: string | null
   courier_service_type: CourierServiceType | null
   tracking_id: string | null
+  tracking_url: string | null
   estimated_delivery_date: string | null
   pickup_address: string | null
   refund_status: RefundStatus

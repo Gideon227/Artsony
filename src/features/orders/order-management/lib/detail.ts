@@ -111,6 +111,7 @@ const SERVICE_LABELS: Record<string, string> = {
   EXPRESS: 'Express',
   OVERNIGHT: 'Overnight',
   ECONOMY: 'Economy',
+  PRIORITY: 'Priority',
 }
 
 export function courierServiceLabel(serviceType: string | null): string {

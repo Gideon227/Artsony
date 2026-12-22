@@ -11,7 +11,7 @@ export type LicenseStatus = 'all-rights-reserved' | 'creative-commons' | 'public
 
 export interface Dimensions {
   length: number;
-  breadth: number;
+  width: number;
   height: number;
   weight: number;
   unit: string;

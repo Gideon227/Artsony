@@ -1,4 +1,5 @@
 import type { ArtworkFormat } from './artwork'
+import type { ShippingSelection } from './shipping'
 
 // ── Core enums ──────────────────────────────────────────────────────────────
 
@@ -126,6 +127,7 @@ export type Order = {
   buyer_id: string
   status: OrderStatus
   subtotal: number
+  shipping_total: number
   currency: string
   shipping_address: ShippingAddressSnapshot | null
   idempotency_key: string
@@ -153,6 +155,10 @@ export type CheckoutInput = {
   // to the buyer's address book after the order is created. Ignored when
   // shipping_address_id is used, since that address is already saved.
   save_address?: boolean
+  // Required for orders containing a physical item: the quote from
+  // POST /api/shipping/quote and one chosen tier per seller in it.
+  shipping_quote_id?: string
+  shipping_selections?: ShippingSelection[]
   idempotency_key: string
   notes?: string
 }
@@ -318,7 +324,7 @@ export type DeliveryStatus = 'LIVE' | 'DELIVERED' | 'CANCELLED'
 
 export type RefundStatus = 'NONE' | 'PENDING' | 'PROCESSING' | 'COMPLETED' | 'FAILED' | 'PARTIAL'
 
-export type CourierServiceType = 'STANDARD' | 'EXPRESS' | 'OVERNIGHT' | 'ECONOMY'
+export type CourierServiceType = 'STANDARD' | 'EXPRESS' | 'OVERNIGHT' | 'ECONOMY' | 'PRIORITY'
 
 export type OrderItemPhysical = {
   id: string
@@ -330,6 +336,7 @@ export type OrderItemPhysical = {
   courier_name: string | null
   courier_service_type: CourierServiceType | null
   tracking_id: string | null
+  tracking_url: string | null
   estimated_delivery_date: string | null
   pickup_address: string | null
   refund_status: RefundStatus

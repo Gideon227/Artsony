@@ -53,11 +53,13 @@ export default function PhysicalArtDimension({
   const isFormValid = React.useMemo(() => {
     const hasPrice = typeof draft.price === "number" && draft.price > 0;
 
-    const { length, weight, height } = physicalDetails;
+    const { length, width, weight, height } = physicalDetails;
     const hasDimensions =
       hideDimensionsSection ||
       (typeof length === "number" &&
         length > 0 &&
+        typeof width === "number" &&
+        width > 0 &&
         typeof weight === "number" &&
         weight > 0 &&
         typeof height === "number" &&
@@ -74,6 +76,7 @@ export default function PhysicalArtDimension({
   const handleDimensionChange = (key: string, val: number) => {
     setDraftField("physical_details", {
       ...physicalDetails,
+      unit: physicalDetails.unit ?? "cm",
       [key]: val,
     } as PhysicalDetails);
   };
