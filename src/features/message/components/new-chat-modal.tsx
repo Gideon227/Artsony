@@ -2,9 +2,12 @@
 
 import React, { useState, useRef, useEffect } from 'react'
 import { X, Search } from 'lucide-react'
+import { useQueryClient } from '@tanstack/react-query'
+import { v4 as uuidv4 } from 'uuid'
 import { messagingService, type UserSearchResult } from '@/services/messaging.service'
 import Image from 'next/image'
 import { Input, Textarea } from '@/components'
+import { useToast } from '@/components/ui/toaster'
 
 interface NewChatModalProps {
   onClose: () => void
@@ -18,6 +21,8 @@ export function NewChatModal({ onClose, onStartConversation }: NewChatModalProps
   const [isSending, setIsSending] = useState(false)
   const [searchResults, setSearchResults] = useState<UserSearchResult[]>([])
   const [isSearching, setIsSearching] = useState(false)
+  const queryClient = useQueryClient()
+  const { error: showError } = useToast()
   const searchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const showResults = searchQ.trim().length >= 2 && !selectedUser
@@ -70,11 +75,13 @@ export function NewChatModal({ onClose, onStartConversation }: NewChatModalProps
         sender_id: '',
         body: messageBody.trim(),
         type: 'text',
-        client_message_id: `new_${Date.now()}`,
+        client_message_id: uuidv4(),
       })
+      await queryClient.invalidateQueries({ queryKey: ['conversations'] })
       onStartConversation(conv.id)
     } catch (err) {
       console.error('[NewChat]', err)
+      showError('Failed to send message', 'Please try again.')
     } finally {
       setIsSending(false)
     }

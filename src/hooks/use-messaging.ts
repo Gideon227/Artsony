@@ -13,7 +13,7 @@ import type { MessageWithSender, CursorPage, ConversationSummary, SendMessageInp
 
 export function useMessages(conversationId: string) {
   const queryClient = useQueryClient()
-  const { subscribe } = useMessagingStore()
+  const { subscribe, sendRaw, status } = useMessagingStore()
 
   const query = useInfiniteQuery({
     queryKey: QUERY_KEYS.messages(conversationId),
@@ -23,6 +23,13 @@ export function useMessages(conversationId: string) {
     getNextPageParam: (lastPage) => lastPage.has_more ? lastPage.next_cursor ?? undefined : undefined,
     enabled: !!conversationId,
   })
+
+  // The server only pushes events for conversations this socket has joined,
+  // and a reconnect starts with none.
+  useEffect(() => {
+    if (!conversationId || status !== 'connected') return
+    sendRaw({ event: 'conversation:join', conversation_id: conversationId })
+  }, [conversationId, status, sendRaw])
 
   // Subscribe to WS new messages and splice into query cache
   useEffect(() => {
@@ -35,15 +42,12 @@ export function useMessages(conversationId: string) {
           (old: any) => {
             if (!old) return old
             const firstPage: CursorPage<MessageWithSender> = old.pages[0]
-            // Deduplicate by id and client_message_id
-            const exists = firstPage.items.some(
-              (m) => m.id === newMsg.id
-            )
-            if (exists) return old
+            if (firstPage.items.some((m) => m.id === newMsg.id)) return old
+            const tempId = `temp_${event.client_message_id}`
             return {
               ...old,
               pages: [
-                { ...firstPage, items: [newMsg, ...firstPage.items] },
+                { ...firstPage, items: [newMsg, ...firstPage.items.filter((m) => m.id !== tempId)] },
                 ...old.pages.slice(1),
               ],
             }
@@ -64,8 +68,8 @@ export function useSendMessage(conversationId: string) {
   const { sendRaw, status } = useMessagingStore()
 
   return useMutation({
-    mutationFn: async (input: Omit<SendMessageInput, 'conversation_id' | 'client_message_id' | 'sender_id'>) => {
-      const client_message_id = `client_${uuidv4()}`
+    mutationFn: async (input: Omit<SendMessageInput, 'conversation_id' | 'sender_id'>) => {
+      const { client_message_id } = input
 
       // Prefer WS send when connected; fall back to REST
       if (status === 'connected') {
@@ -96,7 +100,7 @@ export function useSendMessage(conversationId: string) {
       const snapshot = queryClient.getQueryData(QUERY_KEYS.messages(conversationId))
 
       const tempMsg: MessageWithSender = {
-        id: `temp_${uuidv4()}`,
+        id: `temp_${input.client_message_id}`,
         conversation_id: conversationId,
         sender_id: '__me__',
         body: input.body,
@@ -126,6 +130,16 @@ export function useSendMessage(conversationId: string) {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.conversations() })
 
       return { snapshot }
+    },
+    onSuccess: (saved, input) => {
+      if (!saved) return
+      const tempId = `temp_${input.client_message_id}`
+      queryClient.setQueryData(QUERY_KEYS.messages(conversationId), (old: any) => {
+        if (!old) return old
+        const [firstPage, ...rest] = old.pages as CursorPage<MessageWithSender>[]
+        const items = firstPage!.items.filter((m) => m.id !== tempId && m.id !== saved.id)
+        return { ...old, pages: [{ ...firstPage, items: [saved, ...items] }, ...rest] }
+      })
     },
     onError: (_err, _input, ctx: any) => {
       if (ctx?.snapshot) {

@@ -4,6 +4,7 @@ import React, { useState, useRef, useEffect, useMemo } from 'react'
 import { MoreHorizontal, Smile, Image as ImageIcon } from 'lucide-react'
 import { useMessagingStore } from '@/store/messaging.store'
 import { useMessages, useSendMessage, useMarkRead } from '@/hooks/use-messaging'
+import { v4 as uuidv4 } from 'uuid'
 import { MessageBubble } from './message-bubble'
 import { ConversationAvatar } from './conversation-list'
 import { getConvDisplayName, getConvAvatar } from '../utils/messaging.utils'
@@ -54,7 +55,7 @@ export function ChatThread({ conversationId, conversation, myId, goBack }: ChatT
   const handleSend = (e: React.FormEvent) => {
     e.preventDefault()
     if (!input.trim() || isSending) return
-    sendMessage({ body: input.trim() })
+    sendMessage({ body: input.trim(), client_message_id: uuidv4() })
     setInput('')
     sendRaw({ event: 'typing:stop', conversation_id: conversationId })
     setIsTyping(false)
