@@ -87,7 +87,7 @@ export default function SignUpPage() {
                 {OAUTH_PROVIDERS.map((provider) => (
                   <a
                     key={provider}
-                    href={`${process.env.NEXT_PUBLIC_API_URL}/api/auth/oauth/${provider}`}
+                    href={`/api/auth/oauth/${provider}`}
                     className="w-full h-11 rounded-2xl border border-gray-50 flex items-center justify-start gap-3 py-2 px-6 hover:border-primary-500 transition-colors"
                   >
                     <Image src={OAUTH_ICONS[provider]} alt="" width={20} height={20} />
@@ -223,7 +223,7 @@ export default function SignUpPage() {
                 {OAUTH_PROVIDERS.map((provider) => (
                   <a
                     key={provider}
-                    href={`${process.env.NEXT_PUBLIC_API_URL}/api/auth/oauth/${provider}`}
+                    href={`/api/auth/oauth/${provider}`}
                     className="w-10 h-10 rounded-full border border-secondary-500 flex items-center justify-center hover:bg-gray-50 transition-colors"
                     aria-label={`Sign up with ${provider}`}
                   >

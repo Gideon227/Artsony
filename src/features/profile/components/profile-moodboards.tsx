@@ -167,10 +167,10 @@ export function ProfileMoodboards({ isOwnProfile, userId, onArtworkClick }: Prop
           <Image src='/illustrations/empty-moodboard.svg' fill alt='empty moodboard' />
         </div>
 
-        <div className='flex flex-col gap-y-6 items-center justify-center w-full lg:w-[500px]'>
+        <div className='flex flex-col gap-y-6 items-center justify-center w-full px-4 md:px-6 lg:w-[500px]'>
           <div className='flex flex-col gap-y-4 items-center justify-center'>
             <h6 className='font-poppins font-medium text-[16px] lg:text-[20px] text-center text-heading'>Create Your First Moodboard</h6>
-            <p className='font-poppins font-light text-[12px] lg:text-[16px] text-body text-center'>Save and organize artwork you love into moodboards made for your ideas, inspiration, and creative projects.</p>
+            <p className='font-poppins max-w-125 text-body-s lg:text-body-m text-gray-200 text-center'>Save and organize artwork you love into moodboards made for your ideas, inspiration, and creative projects.</p>
           </div>
 
           <Button onClick={() => setShowCreate(true)} leftIcon='/icons/plus-white-bg.svg' className='px-6 py-3 w-[206px]'>New Moodboards</Button>

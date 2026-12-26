@@ -2,6 +2,15 @@ import type { ApiError } from '@/types'
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? ''
 
+// /api/auth/* is served from this site's own origin (see app/api/auth/[...path]
+// /route.ts) so the refresh-token cookie is first-party. Everything else goes
+// straight to the API with the bearer token.
+const AUTH_PATH_PREFIX = '/api/auth/'
+
+function baseUrlFor(path: string): string {
+  return path.startsWith(AUTH_PATH_PREFIX) ? '' : BASE_URL
+}
+
 export class HttpError extends Error {
   constructor(
     public readonly statusCode: number,
@@ -50,7 +59,7 @@ export function isSessionEndedError(err: unknown): boolean {
 }
 
 async function requestNewAccessToken(): Promise<string> {
-  const res = await fetch(`${BASE_URL}${REFRESH_PATH}`, {
+  const res = await fetch(`${baseUrlFor(REFRESH_PATH)}${REFRESH_PATH}`, {
     method: 'POST',
     credentials: 'include', // sends httpOnly refresh cookie
   })
@@ -114,7 +123,7 @@ export function refreshAccessToken(): Promise<string> {
 // ─── URL builder ──────────────────────────────────────────────────────────────
 
 function buildUrl(path: string, params?: RequestOptions['params']): string {
-  const base = `${BASE_URL}${path}`
+  const base = `${baseUrlFor(path)}${path}`
   if (!params) return base
   const url = new URL(base, typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000')
   Object.entries(params).forEach(([k, v]) => {

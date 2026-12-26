@@ -223,7 +223,7 @@ const SellerRegistrationPage = () => {
     const showStepper = !isStaff && !isLoading && !(registration && showStatus) && !(!registration && role === 'ARTIST')
 
     return (
-        <div className=''>
+        <div className='max-md:pb-20'>
             <Navbar />
             <div className='flex-1 pt-8 md:pt-12 pb-10 flex flex-col gap-y-10 lg:gap-y-16 bg-white min-h-screen'>
                 <div className='flex flex-col justify-center items-center gap-y-8 md:gap-y-10 w-full px-4 sm:px-8 lg:px-22'>

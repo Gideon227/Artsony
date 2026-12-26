@@ -32,7 +32,7 @@ export const INTERESTS = [
   { id: "street", label: "Street art", image: "/onboarding/street-art.jpg" },
   { id: "surrealism", label: "Surrealism", image: "/onboarding/surrealism.jpg" },
   { id: "textile", label: "Textile art", image: "/onboarding/textile-art.jpg" },
-  { id: "visual-fx", label: "Visual effect", image: "/onboarding/visual-fx.jpg" },
+  { id: "visual-fx", label: "Visual effect", image: "/onboarding/visual-effect.jpg" },
   { id: "watercolor", label: "Water color", image: "/onboarding/water-color.jpg" },
-  { id: "woodworking", label: "Woodworking", image: "/onboarding/wood-working.jpg" },
+  { id: "woodworking", label: "Woodworking", image: "/onboarding/woodworking.jpg" },
 ];

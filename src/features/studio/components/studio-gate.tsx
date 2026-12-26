@@ -79,8 +79,8 @@ export function StudioGate({ variant, className }: { variant: StudioGateVariant;
         <p className="font-poppins text-body-s leading-6 tracking-wide text-gray-400">{description}</p>
       </div>
 
-      <Link href={href} className={cn(buttonVariants(), 'relative h-12 rounded-full px-6')}>
-        <Icon className="h-6 w-6" aria-hidden="true" />
+      <Link href={href} className={cn(buttonVariants(), 'relative h-12 rounded-full font-poppins px-6')}>
+        {/* <Icon className="h-6 w-6" aria-hidden="true" /> */}
         {cta}
       </Link>
     </section>

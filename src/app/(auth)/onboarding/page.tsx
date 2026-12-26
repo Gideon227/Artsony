@@ -55,7 +55,7 @@ export default function OnboardingPage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap justify-center py-6 px-8 gap-3 lg:gap-4">
+        <div className="flex flex-wrap justify-center py-6 px-4 md:px-8 gap-3 lg:gap-4">
           {INTERESTS.map((interest, index) => (
             <motion.div
               key={interest.id}

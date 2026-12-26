@@ -18,7 +18,7 @@ export function InterestPill({ label, image, isSelected, onToggle }: InterestPil
       whileTap={{ scale: 0.95 }}
       onClick={onToggle}
       className={cn(
-        "relative h-[48px] cursor-pointer px-6 rounded-full overflow-hidden flex items-center justify-center transition-all duration-300 border-2",
+        "relative h-[48px] cursor-pointer px-4 md:px-6 rounded-full overflow-hidden flex items-center justify-center transition-all duration-300 border-2",
         isSelected ? "border-[#F15A2B] ring-2 ring-[#F15A2B]/20" : "border-transparent"
       )}
     >
