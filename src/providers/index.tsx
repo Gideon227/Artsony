@@ -1,5 +1,6 @@
 'use client'
 
+import { SmoothScroll } from './smooth-scroll'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useState, useEffect, useRef } from 'react'
 import { Toaster } from '@/components/ui/toaster'
@@ -99,6 +100,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
       <SessionBootstrap />
+      <SmoothScroll />
       {children}
       <Toaster />
     </QueryClientProvider>

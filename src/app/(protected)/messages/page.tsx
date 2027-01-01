@@ -97,7 +97,7 @@ export default function MessagesPage() {
   }
 
   return (
-    <div className="relative flex flex-col h-full min-h-screen w-full overflow-hidden bg-white font-poppins">
+    <div className="relative flex h-dvh w-full flex-col overflow-hidden bg-white font-poppins">
       <div className="max-lg:hidden">
         <Navbar />
       </div>
@@ -109,7 +109,7 @@ export default function MessagesPage() {
         </div>
       )}
 
-      <div className={`flex justify-between items-center lg:mb-6 px-4 max-lg:pt-6 lg:px-8 lg:pt-20 ${selectedConvId && 'max-lg:hidden'}`}>
+      <div className={`flex shrink-0 justify-between items-center lg:mb-6 px-4 max-lg:pt-6 lg:px-8 lg:pt-20 ${selectedConvId && 'max-lg:hidden'}`}>
         <div className='flex items-center gap-4'>
           <button onClick={() => router.back()} className='cursor-pointer'>
             <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -125,7 +125,7 @@ export default function MessagesPage() {
         <Button onClick={() => setIsNewChatOpen(true)} leftIcon='/icons/plus-white-bg.svg' className='max-lg:hidden max-lg:w-31'>New Chat</Button>
       </div>
 
-      <main className='lg:hidden relative flex flex-1 w-full'>
+      <main className='lg:hidden relative flex min-h-0 flex-1 w-full'>
         {selectedConvId ? (
           <ChatThread
             conversationId={selectedConvId}
@@ -153,7 +153,7 @@ export default function MessagesPage() {
         )}
       </main>
 
-      <div className='hidden lg:flex lg:border lg:border-gray-50 lg:rounded-xl justify-between flex-1 lg:mx-8'>
+      <div className='hidden lg:flex lg:border lg:border-gray-50 lg:rounded-xl justify-between min-h-0 flex-1 lg:mx-8 lg:mb-8 lg:overflow-hidden'>
         <ConversationList
           conversations={filtered}
           selectedId={selectedConvId}
@@ -164,7 +164,7 @@ export default function MessagesPage() {
           onSelect={setSelectedConvId}
         />
 
-        <main className="relative flex flex-1 flex-col overflow-hidden">
+        <main className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
           {!selectedConvId ? (
             <NoConversationSelected />
           ) : (

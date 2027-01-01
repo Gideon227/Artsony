@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useRef, useEffect, useMemo } from 'react'
+import React, { useState, useRef, useEffect, useLayoutEffect, useMemo } from 'react'
 import { MoreHorizontal, Smile, Image as ImageIcon } from 'lucide-react'
 import { useMessagingStore } from '@/store/messaging.store'
 import { useMessages, useSendMessage, useMarkRead } from '@/hooks/use-messaging'
@@ -19,10 +19,12 @@ interface ChatThreadProps {
   onClose?: () => void
 }
 
-export function ChatThread({ conversationId, conversation, myId, goBack }: ChatThreadProps) {
+export function ChatThread({ conversationId, conversation, myId, goBack, onClose }: ChatThreadProps) {
   const [input, setInput] = useState('')
   const [isTyping, setIsTyping] = useState(false)
-  const messagesEndRef = useRef<HTMLDivElement>(null)
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const olderAnchorRef = useRef<number | null>(null)
+  const openedRef = useRef<string | null>(null)
   const typingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const { sendRaw, getTypingUsers } = useMessagingStore()
@@ -39,10 +41,29 @@ export function ChatThread({ conversationId, conversation, myId, goBack }: ChatT
   const displayName = conversation ? getConvDisplayName(conversation, myId) : ''
   const avatar = conversation ? getConvAvatar(conversation) : null
 
-  // Scroll to bottom on new messages
+  const newestId = messages[messages.length - 1]?.id
+
+  // Scrolls the message pane only; scrollIntoView would also move the page.
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [messages.length])
+    const pane = scrollRef.current
+    if (!pane || !newestId) return
+    const behavior = openedRef.current === conversationId ? 'smooth' : 'auto'
+    openedRef.current = conversationId
+    pane.scrollTo({ top: pane.scrollHeight, behavior })
+  }, [conversationId, newestId])
+
+  useLayoutEffect(() => {
+    const pane = scrollRef.current
+    if (!pane || olderAnchorRef.current === null || isFetchingNextPage) return
+    pane.scrollTop = pane.scrollHeight - olderAnchorRef.current
+    olderAnchorRef.current = null
+  }, [messages.length, isFetchingNextPage])
+
+  const loadOlder = () => {
+    const pane = scrollRef.current
+    if (pane) olderAnchorRef.current = pane.scrollHeight - pane.scrollTop
+    fetchNextPage()
+  }
 
   // Mark read when conversation is viewed
   useEffect(() => {
@@ -77,7 +98,7 @@ export function ChatThread({ conversationId, conversation, myId, goBack }: ChatT
   }
 
   return (
-    <div className="flex h-[100dvh] flex-col w-full overflow-hidden bg-white">
+    <div className="flex h-full min-h-0 flex-col w-full overflow-hidden bg-white">
       {/* Header */}
       <div className='shrink-0 px-4 lg:px-6 pt-6 pb-4 flex items-center justify-between w-full border-b border-gray-50'>
         <div className="flex items-center gap-2">
@@ -102,14 +123,14 @@ export function ChatThread({ conversationId, conversation, myId, goBack }: ChatT
           </div>
         </div>
 
-        <ConversationOptionsMenu conversation={conversation} onCloseChat={() => onclose} />
+        <ConversationOptionsMenu conversation={conversation} onCloseChat={onClose ?? goBack} />
       </div>
 
       {/* Load older messages */}
       {hasNextPage && (
         <div className="shrink-0 flex justify-center py-2">
           <button
-            onClick={() => fetchNextPage()}
+            onClick={loadOlder}
             disabled={isFetchingNextPage}
             className="text-[12px] text-primary-500 hover:underline disabled:opacity-50"
           >
@@ -119,7 +140,7 @@ export function ChatThread({ conversationId, conversation, myId, goBack }: ChatT
       )}
 
       {/* Messages (Scrollable Area) */}
-      <div className="flex-1 space-y-3 overflow-y-auto px-6 py-4 min-h-0">
+      <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto overscroll-contain px-6 py-4 min-h-0">
         {messages.map((msg) => (
           <MessageBubble
             key={msg.id}
@@ -127,7 +148,6 @@ export function ChatThread({ conversationId, conversation, myId, goBack }: ChatT
             isMe={msg.sender_id === myId || msg.sender_id === '__me__'}
           />
         ))}
-        <div ref={messagesEndRef} />
       </div>
 
       {/* Input Footer */}

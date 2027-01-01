@@ -4,6 +4,7 @@ import React, { useState, useRef, useEffect } from 'react'
 import { X, Search } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { v4 as uuidv4 } from 'uuid'
+import * as Dialog from '@radix-ui/react-dialog'
 import { messagingService, type UserSearchResult } from '@/services/messaging.service'
 import Image from 'next/image'
 import { Input, Textarea } from '@/components'
@@ -88,19 +89,25 @@ export function NewChatModal({ onClose, onStartConversation }: NewChatModalProps
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center w-full h-full bg-black/40">
-      <div className="relative rounded-2xl bg-white px-4 py-8 lg:px-10 lg:py-16 overflow-y-auto scrollbar-hide  w-[343px] h-[544px] lg:w-[564px] lg:h-[632px]">
+    <Dialog.Root open onOpenChange={(open) => !open && onClose()}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/40" />
+        <Dialog.Content
+          aria-describedby={undefined}
+          className="fixed left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2 rounded-2xl bg-white px-4 py-8 lg:px-10 lg:py-16 overflow-y-auto overscroll-contain scrollbar-hide w-[min(343px,calc(100vw-32px))] h-[544px] max-h-[calc(100dvh-32px)] lg:w-[564px] lg:h-[632px]"
+        >
         {/* Close */}
         <button
           onClick={onClose}
+          aria-label="Close new chat"
           className="absolute left-6 top-6 flex h-10 w-10 items-center justify-center rounded-full border-2 border-gray-50 p-2 cursor-pointer hover:bg-gray-50"
         >
           <Image src='/icons/cancel.svg' width={24} height={24} alt='cancel icon' />
         </button>
 
-        <h2 className="mb-8 text-center font-raleway font-medium text-h4 leading-12 text-[#333333]">
+        <Dialog.Title className="mb-8 text-center font-raleway font-medium text-h4 leading-12 text-[#333333]">
           New Chat
-        </h2>
+        </Dialog.Title>
 
         {/* To field */}
         <div className="mb-6">
@@ -185,7 +192,8 @@ export function NewChatModal({ onClose, onStartConversation }: NewChatModalProps
         >
           {isSending ? 'Sending...' : 'Send'}
         </button>
-      </div>
-    </div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   )
 }

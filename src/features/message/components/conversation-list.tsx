@@ -28,10 +28,10 @@ export function ConversationList({
   onSelect,
 }: ConversationListProps) {
   return (
-    <aside className="flex shrink-0 flex-col lg:border-r border-gray-100 w-full lg:w-2/5">
+    <aside className="flex min-h-0 shrink-0 flex-col lg:border-r border-gray-100 w-full lg:w-2/5">
 
       {/* Search */}
-      <div className="py-4 px-6 border-b border-gray-50">
+      <div className="shrink-0 py-4 px-6 border-b border-gray-50">
         <Input
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
@@ -41,7 +41,7 @@ export function ConversationList({
       </div>
 
       {/* List */}
-      <div className="flex-1 overflow-y-auto">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         {isLoading ? (
           <div className="flex items-center justify-center py-10">
             <div className="h-6 w-6 animate-spin rounded-full border-b-2 border-primary-500" />
