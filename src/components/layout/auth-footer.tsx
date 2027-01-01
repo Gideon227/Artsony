@@ -3,7 +3,7 @@ import Link from 'next/link'
 
 const AuthFooter = () => {
   return (
-    <footer className="hidden font-poppins lg:flex mt-auto mx-auto pt-10 gap-6">
+    <footer className="hidden font-poppins lg:flex items-center justify-center mt-auto mx-auto pt-10 gap-6 w-full">
       {[
         ['Privacy', '/privacy'],
         ['Terms & Conditions', '/terms'],

@@ -2,13 +2,13 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
-import { Box, Code2, FileText, Plus, Video, type LucideIcon } from 'lucide-react'
+import { Box, Code2, FileText, Plus, Video, X, type LucideIcon } from 'lucide-react'
 import { cn } from '@/utils'
 import type { ArtworkMediaType } from '@/types/artwork'
 import type { DraftAsset } from '../types'
 import type { GallerySelection, StripItem } from './slots'
 
-const TILE = 'h-40 w-40 sm:h-[188px] sm:w-[188px]'
+const TILE = 'h-28 w-28 sm:h-[184px] sm:w-[184px]'
 const SELECTED_RING = 'ring-2 ring-primary-500 ring-offset-2'
 const FOCUS = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500'
 
@@ -70,14 +70,12 @@ function RemoveBadge({ label, onClick }: { label: string; onClick: () => void })
       aria-label={label}
       onClick={onClick}
       className={cn(
-        'absolute left-3 top-3 z-10 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full transition-transform hover:scale-110',
+        'absolute left-3 top-3 z-10 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-white text-black shadow-sm transition-transform hover:scale-110',
         'before:absolute before:-inset-1.5 before:content-[""]',
         FOCUS,
       )}
     >
-      <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path fill-rule="evenodd" clip-rule="evenodd" d="M29.3333 15.9993C29.3333 23.3631 23.3638 29.3327 16 29.3327C8.63619 29.3327 2.66666 23.3631 2.66666 15.9993C2.66666 8.63555 8.63619 2.66602 16 2.66602C23.3638 2.66602 29.3333 8.63555 29.3333 15.9993ZM11.9595 11.9589C12.35 11.5684 12.9832 11.5684 13.3737 11.9589L15.9999 14.5851L18.6262 11.9589C19.0167 11.5684 19.6498 11.5684 20.0404 11.9589C20.4309 12.3494 20.4309 12.9826 20.0404 13.3731L17.4142 15.9993L20.0403 18.6255C20.4309 19.016 20.4309 19.6492 20.0403 20.0397C19.6498 20.4303 19.0167 20.4303 18.6261 20.0397L15.9999 17.4135L13.3737 20.0398C12.9832 20.4303 12.35 20.4303 11.9595 20.0398C11.569 19.6492 11.569 19.0161 11.9595 18.6255L14.5857 15.9993L11.9595 13.3731C11.569 12.9826 11.569 12.3494 11.9595 11.9589Z" fill="white"/>
-      </svg>
+      <X size={14} strokeWidth={3} aria-hidden />
     </button>
   )
 }
@@ -90,9 +88,9 @@ function ScrollButton({ direction, disabled, onClick }: { direction: 'prev' | 'n
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        'flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors',
+        'flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full transition-colors',
         disabled
-          ? 'cursor-not-allowed border-2 border-gray-300 text-gray-300'
+          ? 'cursor-not-allowed border border-gray-300 text-gray-400'
           : 'cursor-pointer bg-primary-500 text-white hover:opacity-90',
         FOCUS,
       )}
@@ -140,8 +138,13 @@ export function GalleryStrip({ assets, assetKeys, items, selection, onSelect, on
     selection.kind === 'asset' ? `asset-${selection.index}` : selection.kind === 'empty' ? `empty-${selection.id}` : 'add'
 
   useEffect(() => {
-    const el = scrollerRef.current?.querySelector<HTMLElement>('[data-selected="true"]')
-    el?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    const scroller = scrollerRef.current
+    const tile = scroller?.querySelector<HTMLElement>('[data-selected="true"]')
+    if (!scroller || !tile) return
+    const view = scroller.getBoundingClientRect()
+    const box = tile.getBoundingClientRect()
+    if (box.left < view.left) scroller.scrollBy({ left: box.left - view.left })
+    else if (box.right > view.right) scroller.scrollBy({ left: box.right - view.right })
   }, [selectedKey, items.length])
 
   const scrollByPage = (direction: 1 | -1) => {
@@ -156,7 +159,7 @@ export function GalleryStrip({ assets, assetKeys, items, selection, onSelect, on
       <ScrollButton direction="prev" disabled={edges.atStart} onClick={() => scrollByPage(-1)} />
 
       <div ref={scrollerRef} onScroll={syncEdges} className="min-w-0 flex-1 overflow-x-auto scrollbar-hide">
-        <ul className="flex w-max items-center gap-4 p-2">
+        <ul className="flex w-max items-center gap-4 p-1">
           {items.map((item) => {
             if (item.kind === 'empty') {
               const selected = selection.kind === 'empty' && selection.id === item.slot.id
@@ -167,7 +170,7 @@ export function GalleryStrip({ assets, assetKeys, items, selection, onSelect, on
                     aria-label="Empty slot. Choose a media type to fill it"
                     aria-pressed={selected}
                     onClick={() => onSelect({ kind: 'empty', id: item.slot.id })}
-                    className={cn('block cursor-pointer rounded-2xl bg-gray-300/40 transition-colors hover:bg-gray-300/60', TILE, selected && SELECTED_RING, FOCUS)}
+                    className={cn('block cursor-pointer rounded-3xl bg-gray-300/40 transition-colors hover:bg-gray-300/60', TILE, selected && SELECTED_RING, FOCUS)}
                   />
                   <RemoveBadge label="Remove empty slot" onClick={() => onDismissSlot(item.slot.id)} />
                 </li>
@@ -186,7 +189,7 @@ export function GalleryStrip({ assets, assetKeys, items, selection, onSelect, on
                   aria-label={`Show media ${item.index + 1} of ${assets.length}`}
                   aria-pressed={selected}
                   onClick={() => onSelect({ kind: 'asset', index: item.index })}
-                  className={cn('relative block cursor-pointer overflow-hidden rounded-2xl bg-gray-50', TILE, selected && SELECTED_RING, FOCUS)}
+                  className={cn('relative block cursor-pointer overflow-hidden rounded-3xl bg-gray-50', TILE, selected && SELECTED_RING, FOCUS)}
                 >
                   {source ? (
                     <ThumbnailImage src={source} mediaType={asset.media_type} />
@@ -206,7 +209,7 @@ export function GalleryStrip({ assets, assetKeys, items, selection, onSelect, on
               aria-pressed={selection.kind === 'add'}
               onClick={() => onSelect({ kind: 'add' })}
               className={cn(
-                'flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-primary-500 bg-white transition-colors hover:bg-primary-50',
+                'flex cursor-pointer flex-col items-center justify-center gap-4 rounded-3xl border-2 border-dashed border-primary-500 bg-white transition-colors hover:bg-primary-50',
                 TILE,
                 FOCUS,
               )}

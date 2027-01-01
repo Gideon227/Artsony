@@ -2,38 +2,30 @@
 
 import React, { useMemo, useState } from 'react'
 import { v4 as uuidv4 } from 'uuid'
-import { ChevronLeft, ChevronRight, Plus, X } from 'lucide-react'
-import { cn } from '@/utils'
 import { useArtworkStore } from '@/store/artwork.store'
 import { AssetMedia } from '../asset-block'
 import { buildAssetKeys } from '../asset-keys'
-import { EmptyBlock } from '../empty-block'
+import { AssetToolbar } from '../asset-toolbar'
+import { MEDIA_OPTIONS, MediaIcon } from '../media-options'
 import { MediaModalHost } from '../media-modal-host'
 import { ModalBackdrop } from '../modals/modal-primitives'
 import { DeleteMediaModal } from '../modals/confirm-modals'
 import type { DraftAsset, ModalKind } from '../types'
+import { GalleryStrip } from './gallery-strip'
 import {
   buildStrip,
   clampSlots,
+  resolveSelection,
   slotsAfterDelete,
   slotsAfterDismiss,
   slotsAfterFill,
   type EmptySlot,
+  type GallerySelection,
 } from './slots'
 
 const EMPTY_ASSETS: DraftAsset[] = []
 
-// Controls fade in on hover / keyboard focus, and are always visible on touch screens.
-const REVEAL =
-  'opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100'
-
-const CONTROL =
-  'flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white bg-black/30 text-white backdrop-blur-md transition-colors hover:bg-black/50 focus-visible:outline-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-black/30'
-
-interface InsertTarget {
-  modal:  ModalKind
-  slotId: string | null
-}
+const TOOLBAR = 'rounded-3xl [&_button:disabled]:opacity-100'
 
 interface GalleryItem {
   asset: DraftAsset
@@ -43,17 +35,10 @@ interface GalleryItem {
 const toGalleryItems = (assets: DraftAsset[]): GalleryItem[] =>
   assets.flatMap((asset, realIndex) => (asset.is_file ? [] : [{ asset, realIndex }]))
 
-// Position in the full draft array for a position in the gallery list
 function realIndexFor(items: GalleryItem[], position: number): number {
   if (position < items.length) return items[position]!.realIndex
   const last = items[items.length - 1]
   return last ? last.realIndex + 1 : 0
-}
-
-// Rows × columns so every tile is visible at once (roughly square cells)
-function gridFor(count: number) {
-  const cols = count <= 1 ? 1 : count === 2 ? 2 : Math.ceil(Math.sqrt(count))
-  return { cols, rows: Math.max(1, Math.ceil(count / cols)) }
 }
 
 const UploadArtGallery = () => {
@@ -63,158 +48,94 @@ const UploadArtGallery = () => {
   const removeDraftAsset = useArtworkStore((s) => s.removeDraftAsset)
 
   const [slots, setSlots] = useState<EmptySlot[]>([])
-  // null = showing the grid; otherwise the "pick a media type" screen
-  const [choosing, setChoosing] = useState<{ slotId: string | null } | null>(null)
-  const [target, setTarget] = useState<InsertTarget | null>(null)
+  const [requested, setRequested] = useState<GallerySelection>({ kind: 'asset', index: 0 })
+  const [modal, setModal] = useState<ModalKind | null>(null)
   const [deleteIndex, setDeleteIndex] = useState<number | null>(null)
 
   const items = useMemo(() => toGalleryItems(assets), [assets])
+  const media = useMemo(() => items.map((item) => item.asset), [items])
   const activeSlots = useMemo(() => clampSlots(slots, items.length), [slots, items.length])
   const strip = useMemo(() => buildStrip(items.length, activeSlots), [items.length, activeSlots])
-  const assetKeys = useMemo(() => buildAssetKeys(items.map((item) => item.asset)), [items])
+  const assetKeys = useMemo(() => buildAssetKeys(media), [media])
 
-  // With nothing to show, go straight to the media picker
-  const showChooser = choosing !== null || items.length === 0
-  const chooserSlotId = choosing ? choosing.slotId : (activeSlots[0]?.id ?? null)
-
-  const openModal = (modal: ModalKind) => setTarget({ modal, slotId: chooserSlotId })
-  const closeModal = () => setTarget(null)
+  const selection = resolveSelection(requested, items.length, activeSlots)
+  const current = selection.kind === 'asset' ? items[selection.index] : undefined
 
   const handleAssets = (incoming: DraftAsset[]) => {
     const latest = toGalleryItems(useArtworkStore.getState().draft.assets ?? [])
-    const slot = target?.slotId ? activeSlots.find((candidate) => candidate.id === target.slotId) : undefined
+    const slot = selection.kind === 'empty' ? activeSlots.find((item) => item.id === selection.id) : undefined
     const position = slot ? Math.min(slot.at, latest.length) : latest.length
 
     insertDraftAssets(realIndexFor(latest, position), incoming)
-    setSlots(slot ? slotsAfterFill(activeSlots, slot.id, incoming.length) : activeSlots)
-    setChoosing(null)
+    if (slot) setSlots(slotsAfterFill(activeSlots, slot.id, incoming.length))
+    setRequested({ kind: 'asset', index: position })
   }
 
   const confirmDelete = () => {
-    if (deleteIndex === null) return
-    const item = items[deleteIndex]
-    if (item) {
+    const item = deleteIndex === null ? undefined : items[deleteIndex]
+    if (item && deleteIndex !== null) {
+      const id = uuidv4()
       removeDraftAsset(item.realIndex)
-      setSlots(slotsAfterDelete(activeSlots, deleteIndex, uuidv4()))
+      setSlots(slotsAfterDelete(activeSlots, deleteIndex, id))
+      setRequested({ kind: 'empty', id })
     }
     setDeleteIndex(null)
   }
 
-  const dismissSlot = (id: string) => {
-    setSlots(slotsAfterDismiss(activeSlots, id))
-    if (choosing?.slotId === id) setChoosing(null)
-  }
-
-  const moveItem = (from: number, to: number) => {
-    const source = items[from]
+  const move = (to: number) => {
     const destination = items[to]
-    if (source && destination) reorderDraftAssets(source.realIndex, destination.realIndex)
+    if (!current || !destination) return
+    reorderDraftAssets(current.realIndex, destination.realIndex)
+    setRequested({ kind: 'asset', index: to })
   }
-
-  const { cols, rows } = gridFor(strip.length)
 
   return (
     <>
-      <div className="relative h-full min-h-[480px] w-full">
-        {showChooser ? (
-          <div className="relative h-full [&>div]:h-full [&>div]:min-h-0 [&>div]:aspect-auto">
-            <EmptyBlock hideDelete onSelect={openModal} />
-            {items.length > 0 && (
-              <button
-                type="button"
-                onClick={() => setChoosing(null)}
-                aria-label="Cancel adding media"
-                className="absolute right-6 top-6 flex h-10 cursor-pointer items-center gap-2 rounded-full border border-gray-100 bg-white px-4 font-poppins text-body-s font-medium text-gray-500 transition-colors hover:bg-gray-50"
-              >
-                <X size={16} aria-hidden /> Cancel
-              </button>
-            )}
-          </div>
-        ) : (
-          <>
-            <ul
-              aria-label="Artwork media"
-              className="grid h-full w-full gap-4"
-              style={{
-                gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
-                gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`,
-              }}
-            >
-              {strip.map((entry) => {
-                if (entry.kind === 'empty') {
-                  return (
-                    <li key={`empty-${entry.slot.id}`} className="group relative min-h-0 min-w-0">
-                      <button
-                        type="button"
-                        aria-label="Empty slot. Choose a media type to fill it"
-                        onClick={() => setChoosing({ slotId: entry.slot.id })}
-                        className="h-full w-full cursor-pointer rounded-2xl bg-gray-300/40 transition-colors hover:bg-gray-300/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
-                      />
-                      <button
-                        type="button"
-                        aria-label="Remove empty slot"
-                        onClick={() => dismissSlot(entry.slot.id)}
-                        className={cn(CONTROL, 'absolute right-4 top-4 z-10', REVEAL)}
-                      >
-                        <X size={16} aria-hidden />
-                      </button>
-                    </li>
-                  )
-                }
+      <div className="flex w-full flex-col gap-5">
+        <div className="relative aspect-[912/680] min-h-[360px] w-full overflow-hidden rounded-[32px] border border-gray-50 bg-white bg-[url('/images/upload-bg.png')] bg-repeat">
+          <AssetToolbar
+            hideDelete
+            className={TOOLBAR}
+            onMoveUp={selection.kind === 'asset' && selection.index > 0 ? () => move(selection.index - 1) : undefined}
+            onMoveDown={
+              selection.kind === 'asset' && selection.index < items.length - 1 ? () => move(selection.index + 1) : undefined
+            }
+          />
 
-                const item = items[entry.index]
-                if (!item) return null
-
-                return (
-                  <li
-                    key={assetKeys[entry.index]}
-                    className="group relative min-h-0 min-w-0 overflow-hidden rounded-2xl border border-gray-50 bg-gray-50 shadow-sm [&_img]:object-cover [&_video]:object-cover"
+          {current && selection.kind === 'asset' ? (
+            <div key={assetKeys[selection.index]} className="absolute inset-0 [&_img]:object-contain [&_video]:object-contain">
+              <AssetMedia asset={current.asset} alt={`Artwork media ${selection.index + 1}`} fill />
+            </div>
+          ) : (
+            <div role="group" aria-label="Add media" className="flex h-full items-center justify-center py-4 pl-[88px] pr-2 sm:px-[88px]">
+              <div className="grid grid-cols-2 gap-6 sm:gap-8 lg:flex lg:items-start">
+                {MEDIA_OPTIONS.map((option) => (
+                  <button
+                    key={option.modal}
+                    type="button"
+                    onClick={() => setModal(option.modal)}
+                    className="focus-ring group flex cursor-pointer flex-col items-center gap-2 transition-opacity hover:opacity-80"
                   >
-                    <AssetMedia asset={item.asset} alt={`Artwork media ${entry.index + 1}`} fill />
+                    <span className="flex h-20 w-20 items-center justify-center rounded-full bg-gray-800 transition-transform group-hover:scale-105">
+                      <MediaIcon option={option} size={32} />
+                    </span>
+                    <span className="font-poppins text-base leading-6 text-black">{option.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
 
-                    <div className={cn('absolute left-4 top-4 z-10 flex gap-2', REVEAL)}>
-                      <button
-                        type="button"
-                        aria-label="Move media earlier"
-                        disabled={entry.index === 0}
-                        onClick={() => moveItem(entry.index, entry.index - 1)}
-                        className={CONTROL}
-                      >
-                        <ChevronLeft size={18} aria-hidden />
-                      </button>
-                      <button
-                        type="button"
-                        aria-label="Move media later"
-                        disabled={entry.index === items.length - 1}
-                        onClick={() => moveItem(entry.index, entry.index + 1)}
-                        className={CONTROL}
-                      >
-                        <ChevronRight size={18} aria-hidden />
-                      </button>
-                    </div>
-
-                    <button
-                      type="button"
-                      aria-label={`Delete media ${entry.index + 1}`}
-                      onClick={() => setDeleteIndex(entry.index)}
-                      className={cn(CONTROL, 'absolute right-4 top-4 z-10', REVEAL)}
-                    >
-                      <X size={16} aria-hidden />
-                    </button>
-                  </li>
-                )
-              })}
-            </ul>
-
-            <button
-              type="button"
-              onClick={() => setChoosing({ slotId: null })}
-              className="absolute bottom-6 left-1/2 z-20 flex h-11 -translate-x-1/2 cursor-pointer items-center gap-2 rounded-full bg-primary-500 px-5 font-poppins text-body-s font-medium text-white shadow-lg transition-colors hover:bg-primary-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
-            >
-              <Plus size={18} aria-hidden /> Add media
-            </button>
-          </>
-        )}
+        <GalleryStrip
+          assets={media}
+          assetKeys={assetKeys}
+          items={strip}
+          selection={selection}
+          onSelect={setRequested}
+          onDeleteAsset={setDeleteIndex}
+          onDismissSlot={(id) => setSlots(slotsAfterDismiss(activeSlots, id))}
+        />
       </div>
 
       {deleteIndex !== null && (
@@ -223,7 +144,7 @@ const UploadArtGallery = () => {
         </ModalBackdrop>
       )}
 
-      <MediaModalHost modal={target?.modal ?? null} onClose={closeModal} onAssets={handleAssets} />
+      <MediaModalHost modal={modal} onClose={() => setModal(null)} onAssets={handleAssets} />
     </>
   )
 }

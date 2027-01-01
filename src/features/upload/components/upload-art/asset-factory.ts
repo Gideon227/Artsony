@@ -2,7 +2,7 @@ import type { DraftAsset, UploadedFile } from './types'
 
 export function assetFromUpload(
   file: UploadedFile,
-  mediaType: 'IMAGE' | 'VIDEO' | 'PDF' | 'THREE_D',
+  mediaType: 'IMAGE' | 'VIDEO' | 'THREE_D',
 ): DraftAsset | null {
   const uploaded = file.uploadedAsset
   if (!uploaded) return null

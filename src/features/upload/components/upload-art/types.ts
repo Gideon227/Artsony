@@ -6,7 +6,7 @@ import type { ArtworkAsset } from '@/types/artwork'
 import type { UploadedMedia } from '@/lib/media-upload'
 import { MEDIA_RULES, formatBytes, validateMediaFile } from '@/lib/media-rules'
 
-export type ModalType = 'image' | 'video' | 'embed' | '3d' | 'pdf' | null
+export type ModalType = 'image' | 'video' | 'embed' | '3d' | null
 export type ModalKind = Exclude<ModalType, null>
 export type DraftAsset = Omit<ArtworkAsset, 'id'>
 
@@ -22,7 +22,6 @@ export interface UploadedFile {
 
 export const ACCEPTED_IMAGE_EXTENSIONS = '.jpg,.jpeg,.png,.tiff,.tif'
 export const ACCEPTED_VIDEO_EXTENSIONS = '.mp4,.mov,.avi,.mkv'
-export const ACCEPTED_PDF_EXTENSIONS   = MEDIA_RULES.PDF.extensions.map((ext) => `.${ext}`).join(',')
 export const ACCEPTED_3D_EXTENSIONS    = MEDIA_RULES.THREE_D.extensions.map((ext) => `.${ext}`).join(',')
 export const MAX_IMAGE_SIZE_BYTES      = MEDIA_RULES.IMAGE.maxBytes
 export const MAX_VIDEO_SIZE_BYTES      = MEDIA_RULES.VIDEO.maxBytes

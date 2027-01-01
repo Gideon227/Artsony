@@ -306,7 +306,7 @@ export default function PhysicalSellWizardPage() {
     const physicalFlowComponents = buildFlow();
 
     return (
-        <div className="min-h-screen bg-white w-screen pb-4">
+        <div className="min-h-screen bg-white w-full pb-4">
             <Navbar />
             {previewArt ? <PreviewPhysicalArt user={user} /> : physicalFlowComponents[stepIndex]}
         </div>

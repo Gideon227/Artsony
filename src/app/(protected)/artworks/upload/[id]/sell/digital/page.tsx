@@ -226,7 +226,7 @@ export default function DigitalSellWizardPage() {
     ]
 
     return (
-        <div className="min-h-screen bg-white w-screen">
+        <div className="min-h-screen bg-white w-full">
             <Navbar />
             {digitalFlowComponents[stepIndex]}
         </div>

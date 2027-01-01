@@ -1,7 +1,7 @@
 import type { Artwork, ArtworkAsset, ArtworkMediaType } from '@/types/artwork'
 import type { ArtworkDraft } from '@/store/artwork.store'
 
-const MEDIA_TYPES: ArtworkMediaType[] = ['IMAGE', 'VIDEO', 'THREE_D', 'EXTERNAL_LINK', 'PDF']
+const MEDIA_TYPES: ArtworkMediaType[] = ['IMAGE', 'VIDEO', 'THREE_D', 'EXTERNAL_LINK']
 
 const toInt = (value: unknown): number | undefined => {
   const n = Math.round(Number(value))
@@ -11,7 +11,9 @@ const toInt = (value: unknown): number | undefined => {
 export function sanitizeAssets(assets: unknown): Omit<ArtworkAsset, 'id'>[] {
   if (!Array.isArray(assets)) return []
 
-  return assets.map((asset: Partial<ArtworkAsset>, index) => {
+  const supported = (assets as Partial<ArtworkAsset>[]).filter((asset) => asset.media_type !== 'PDF')
+
+  return supported.map((asset, index) => {
     const mediaType = MEDIA_TYPES.includes(asset.media_type as ArtworkMediaType)
       ? (asset.media_type as ArtworkMediaType)
       : 'IMAGE'

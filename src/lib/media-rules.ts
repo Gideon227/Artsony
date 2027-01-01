@@ -1,4 +1,4 @@
-export type MediaKind = 'IMAGE' | 'VIDEO' | 'THREE_D' | 'PDF'
+export type MediaKind = 'IMAGE' | 'VIDEO' | 'THREE_D'
 
 const MB = 1024 * 1024
 
@@ -29,11 +29,6 @@ export const MEDIA_RULES: Record<MediaKind, MediaRule> = {
     maxBytes: 500 * MB,
     extensions: ['gltf', 'glb', 'obj', 'fbx'],
     typeLabel: 'GLTF, GLB, OBJ, or FBX',
-  },
-  PDF: {
-    maxBytes: 50 * MB,
-    extensions: ['pdf'],
-    typeLabel: 'PDF',
   },
 }
 

@@ -191,7 +191,7 @@ export function ImageModal({ onClose, onSaved }: ImageModalProps) {
       {/* <ModalCloseBtn onClose={onClose} />
       <BackBtn onBack={() => setStep('drop')} /> */}
 
-      <div className='flex items-center gap-2 justify-center'>
+      <div className='flex items-center gap-4 justify-center'>
         <span className='bg-gray-500 p-1 rounded-full w-5 h-5 flex items-center justify-center' style={{ backgroundColor: '#4CAF50' }}>
           <CheckIcon size={20} color='#fff' />
         </span>

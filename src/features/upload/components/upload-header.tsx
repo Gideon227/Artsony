@@ -1,20 +1,37 @@
-import { Button } from '@/components'
-import { useArtworkStore } from '@/store/artwork.store';
+'use client'
+
+import { useState } from 'react'
 import Image from 'next/image'
-import Router from 'next/router';
-import { useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation'
+import { Loader2 } from 'lucide-react'
+import { Button } from '@/components'
+import { useArtworkStore } from '@/store/artwork.store'
+import { SaveToDraftModal } from './exit-upload-modals'
 
 interface Props {
     steps: string;
     number: string;
-    onSaveAndExit: () => void
+    onSaveAndExit: () => void | Promise<unknown>
 }
 
 const UploadHeader = ({ steps, number, onSaveAndExit }: Props) => {
-    const { clearDraft } = useArtworkStore()
+    const clearDraft = useArtworkStore((state) => state.clearDraft)
     const router = useRouter()
+    const [isExitOpen, setIsExitOpen] = useState(false)
+    const [isSaving, setIsSaving] = useState(false)
 
-    const cancel = () => {
+    const saveDraft = async () => {
+        if (isSaving) return
+        setIsSaving(true)
+        try {
+            await onSaveAndExit()
+        } finally {
+            setIsSaving(false)
+            setIsExitOpen(false)
+        }
+    }
+
+    const discard = () => {
         clearDraft()
         router.push('/profile')
     }
@@ -32,18 +49,31 @@ const UploadHeader = ({ steps, number, onSaveAndExit }: Props) => {
                 <Button
                     variant="outline"
                     className='py-3 px-6 leading-6 text-sm font-medium'
-                    onClick={onSaveAndExit}
+                    onClick={saveDraft}
+                    disabled={isSaving}
+                    aria-busy={isSaving}
                 >
+                    {isSaving && <Loader2 size={16} className='mr-2 animate-spin' aria-hidden />}
                     Save Draft
                 </Button>
                 <button
                     type="button"
-                    onClick={cancel}
-                    className='border border-gray-50 rounded-full p-2 hover:bg-gray-50 transition-colors'
+                    onClick={() => setIsExitOpen(true)}
+                    disabled={isSaving}
+                    aria-label='Exit upload'
+                    className='focus-ring border border-gray-50 rounded-full p-2 hover:bg-gray-50 transition-colors disabled:cursor-not-allowed disabled:opacity-50'
                 >
-                    <Image src='/icons/cancel.svg' width={20} height={20} alt='cancel icon' />
+                    <Image src='/icons/cancel.svg' width={20} height={20} alt='' />
                 </button>
             </div>
+
+            <SaveToDraftModal
+                open={isExitOpen}
+                isSaving={isSaving}
+                onClose={() => setIsExitOpen(false)}
+                onSaveDraft={saveDraft}
+                onDiscard={discard}
+            />
         </div>
     )
 }

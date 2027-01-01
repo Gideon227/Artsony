@@ -42,6 +42,7 @@ export function useUserSearch(query: string, limit = 8) {
     isSearching: trimmed.length >= 2 && (trimmed !== debounced || result.isFetching),
     isError: result.isError,
     hasMinLength: trimmed.length >= 2,
+    retry: () => void result.refetch(),
   }
 }
 

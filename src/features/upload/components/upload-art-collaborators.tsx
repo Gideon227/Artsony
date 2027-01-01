@@ -3,14 +3,15 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import Image from 'next/image'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Plus, X, Search, Minus, Loader2, UserPlus } from 'lucide-react'
+import { Plus, X, Search, Minus } from 'lucide-react'
 import { Button, Input } from '@/components'
 import { Avatar } from '@/components/ui/avatar'
 import { useArtworkStore } from '@/store/artwork.store'
 import { useAuthStore, selectUser } from '@/store'
-import { useUsersByIds, useUserSearch } from '@/hooks/use-user'
+import { useUsersByIds } from '@/hooks/use-user'
 import type { PublicProfileSummary } from '@/services/user.service'
 import UploadHeader from './upload-header'
+import { CollaboratorsModal, displayNameOf, type Collaborator } from './collaborators-modal'
 
 interface UploadStepThreeProps {
   id?: string;
@@ -27,8 +28,6 @@ const MAX_TOOLS = 10
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
-const displayNameOf = (u: PublicProfileSummary) => u.profile?.display_name?.trim() || u.username
-
 const UploadArtCollaborators = ({ onNext, onBack, onSaveAndExit, number, steps }: UploadStepThreeProps) => {
   const owner = useAuthStore(selectUser)
 
@@ -36,8 +35,7 @@ const UploadArtCollaborators = ({ onNext, onBack, onSaveAndExit, number, steps }
   const setDraftField = useArtworkStore((state) => state.setDraftField)
   const setDraftStep  = useArtworkStore((state) => state.setDraftStep)
 
-  const [isSearchingUser, setIsSearchingUser] = useState(false)
-  const [userSearchQuery, setUserSearchQuery]  = useState('')
+  const [isModalOpen, setIsModalOpen]          = useState(false)
   const [toolInput, setToolInput]              = useState('')
   // Users picked this session — lets a new co-owner render instantly instead
   // of waiting on the by-ids lookup that backs the persisted id list.
@@ -64,27 +62,13 @@ const UploadArtCollaborators = ({ onNext, onBack, onSaveAndExit, number, steps }
     return collaboratorIds.map((id) => ({ id, user: byId.get(id) ?? picked[id] ?? null }))
   }, [collaboratorIds, resolvedUsers, picked])
 
-  const { results, isSearching, isError, hasMinLength } = useUserSearch(userSearchQuery)
-
-  // Hide people who are already added (the API already excludes the owner).
-  const searchResults = useMemo(
-    () => results.filter((u) => !collaboratorIds.includes(u.id) && u.id !== owner?.id),
-    [results, collaboratorIds, owner?.id],
-  )
-
-  const atMaxCollaborators = collaboratorIds.length >= MAX_COLLABORATORS
-
-  // --- Collaborator handlers — only the id is persisted to the draft ---
-  const closeSearch = () => {
-    setIsSearchingUser(false)
-    setUserSearchQuery('')
-  }
-
-  const handleAddCollaborator = (user: PublicProfileSummary) => {
-    if (atMaxCollaborators || collaboratorIds.includes(user.id)) return
-    setPicked((prev) => ({ ...prev, [user.id]: user }))
-    setDraftField('collaborator_ids', [...collaboratorIds, user.id])
-    closeSearch()
+  const handleSaveCollaborators = (next: Collaborator[]) => {
+    setPicked((prev) => ({
+      ...prev,
+      ...Object.fromEntries(next.flatMap(({ id, user }) => (user ? [[id, user]] : []))),
+    }))
+    setDraftField('collaborator_ids', next.map(({ id }) => id))
+    setIsModalOpen(false)
   }
 
   const handleRemoveCollaborator = (userId: string) => {
@@ -143,94 +127,26 @@ const UploadArtCollaborators = ({ onNext, onBack, onSaveAndExit, number, steps }
               </p>
             </div>
 
-            {!isSearchingUser ? (
-              <button
-                type="button"
-                onClick={() => setIsSearchingUser(true)}
-                disabled={atMaxCollaborators}
-                className="w-full cursor-pointer border-2 border-dashed border-gray-100 rounded-[32px] py-6 flex items-center justify-center gap-2 group hover:border-primary-200 transition-colors bg-white disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <div className="bg-primary-500 rounded-full p-1 group-hover:scale-110 transition-transform">
-                  <Plus size={16} color="white" />
-                </div>
-                <span className="font-poppins font-medium text-primary-500 text-sm md:text-base">
-                  {atMaxCollaborators ? `Maximum of ${MAX_COLLABORATORS} collaborators reached` : 'Add Collaborator'}
-                </span>
-              </button>
-            ) : (
-              <div className="flex flex-col gap-2 w-full border border-gray-100 rounded-[24px] p-4 bg-gray-50/30 animate-in fade-in slide-in-from-top-2 duration-200">
-                <div className="relative flex items-center gap-2">
-                  <Input
-                    placeholder="Search by name or username..."
-                    value={userSearchQuery}
-                    onChange={(e) => setUserSearchQuery(e.target.value)}
-                    onKeyDown={(e) => { if (e.key === 'Escape') closeSearch() }}
-                    className="w-full pr-10 pl-4 py-3 rounded-full border border-gray-100 text-sm focus:ring-primary-500 bg-white"
-                    autoFocus
-                  />
-                  <button
-                    type="button"
-                    onClick={closeSearch}
-                    aria-label="Close search"
-                    className="absolute right-4 text-gray-400 hover:text-gray-600"
-                  >
-                    <X size={18} />
-                  </button>
-                </div>
+            <button
+              type="button"
+              onClick={() => setIsModalOpen(true)}
+              aria-haspopup="dialog"
+              className="focus-ring w-full cursor-pointer border-2 border-dashed border-gray-100 rounded-[32px] py-6 flex items-center justify-center gap-2 group hover:border-primary-200 transition-colors bg-white"
+            >
+              <span className="bg-primary-500 rounded-full p-1 group-hover:scale-110 transition-transform">
+                <Plus size={16} color="white" aria-hidden />
+              </span>
+              <span className="font-poppins font-medium text-primary-500 text-sm md:text-base">Add Collaborator</span>
+            </button>
 
-                {!hasMinLength && (
-                  <p className="px-2 py-1 font-poppins text-xs text-gray-300">
-                    Type at least 2 characters to search
-                  </p>
-                )}
-
-                {hasMinLength && isSearching && searchResults.length === 0 && (
-                  <div className="flex items-center gap-2 px-2 py-3 font-poppins text-xs text-gray-400">
-                    <Loader2 size={14} className="animate-spin" /> Searching...
-                  </div>
-                )}
-
-                {hasMinLength && !isSearching && isError && (
-                  <p className="px-2 py-3 font-poppins text-xs text-error-500">
-                    Couldn't search right now. Please try again.
-                  </p>
-                )}
-
-                {hasMinLength && !isSearching && !isError && searchResults.length === 0 && (
-                  <p className="px-2 py-3 font-poppins text-xs text-gray-400">
-                    No users found for "{userSearchQuery.trim()}"
-                  </p>
-                )}
-
-                <AnimatePresence>
-                  {searchResults.length > 0 && (
-                    <motion.div
-                      initial={{ opacity: 0, y: -5 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -5 }}
-                      className="bg-white border border-gray-50 rounded-2xl max-h-56 overflow-y-auto mt-1 divide-y divide-gray-50 shadow-inner"
-                    >
-                      {searchResults.map((user) => (
-                        <button
-                          type="button"
-                          key={user.id}
-                          onClick={() => handleAddCollaborator(user)}
-                          className="w-full cursor-pointer flex items-center justify-between p-3 text-left hover:bg-primary-50/40 transition-colors"
-                        >
-                          <div className="flex items-center gap-3 min-w-0">
-                            <Avatar src={user.profile?.avatar_url} name={displayNameOf(user)} size="sm" />
-                            <div className="flex flex-col min-w-0">
-                              <span className="font-poppins text-xs font-semibold text-gray-700 truncate">{displayNameOf(user)}</span>
-                              <span className="font-poppins text-[10px] text-gray-400 truncate">@{user.username}</span>
-                            </div>
-                          </div>
-                          <UserPlus size={16} className="text-primary-500 mr-2 shrink-0" />
-                        </button>
-                      ))}
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
+            {isModalOpen && (
+              <CollaboratorsModal
+                initial={collaborators}
+                ownerId={owner?.id}
+                max={MAX_COLLABORATORS}
+                onClose={() => setIsModalOpen(false)}
+                onSave={handleSaveCollaborators}
+              />
             )}
           </section>
 

@@ -18,7 +18,7 @@ export function InterestPill({ label, image, isSelected, onToggle }: InterestPil
       whileTap={{ scale: 0.95 }}
       onClick={onToggle}
       className={cn(
-        "relative h-[48px] cursor-pointer px-4 md:px-6 rounded-full overflow-hidden flex items-center justify-center transition-all duration-300 border-2",
+        "relative max-lg:py-2 lg:h-[48px] cursor-pointer px-4 md:px-6 rounded-full overflow-hidden flex items-center justify-center transition-all duration-300 border-2",
         isSelected ? "border-[#F15A2B] ring-2 ring-[#F15A2B]/20" : "border-transparent"
       )}
     >
@@ -40,7 +40,7 @@ export function InterestPill({ label, image, isSelected, onToggle }: InterestPil
       )} />
 
       {/* Label */}
-      <span className="relative z-10 text-white font-poppins font-medium text-[15px] tracking-wide text-nowrap">
+      <span className="relative z-10 text-white font-poppins font-medium text-body-s tracking-wide text-nowrap">
         {label}
       </span>
     </motion.button>

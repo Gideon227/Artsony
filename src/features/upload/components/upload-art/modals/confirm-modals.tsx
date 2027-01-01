@@ -21,16 +21,16 @@ interface ConfirmModalProps {
 
 function ConfirmModal({ icon, title, description, confirmLabel, confirmIcon, loading, onClose, onConfirm }: ConfirmModalProps) {
   return (
-    <div className="relative bg-white rounded-2xl border border-[#E6E8EB] w-full max-w-[400px] p-8 text-center">
+    <div className="relative bg-white rounded-2xl border border-[#E6E8EB] w-full max-w-[400px] p-8 lg:px-10 lg:py-16 text-center">
       <ModalCloseBtn onClose={onClose} />
-      <div className="w-14 h-14 rounded-full bg-[#FFF0EE] flex items-center justify-center mx-auto mb-4">
+      {/* <div className="w-14 h-14 rounded-full bg-[#FFF0EE] flex items-center justify-center mx-auto mb-4">
         {icon}
-      </div>
-      <h2 className="text-lg font-semibold text-[#333333] mb-2">{title}</h2>
-      <p className="text-sm text-[#525965] mb-6 leading-relaxed">{description}</p>
+      </div> */}
+      <h2 className="lg:text-h4 text-h6 font-medium text-[#333333] mb-12">{title}</h2>
+      <p className="text-body-xs text-body mb-12 leading-relaxed">{description}</p>
       <div className="flex items-center gap-3 justify-center">
         <OrangeBtn onClick={onConfirm} loading={loading}>
-          {confirmIcon}
+          {/* {confirmIcon} */}
           {confirmLabel}
         </OrangeBtn>
         <OutlineBtn onClick={onClose} disabled={loading}>Cancel</OutlineBtn>

@@ -1,19 +1,19 @@
 // upload-art/modals/file-upload-modal.tsx
-// Single-file upload modal shared by PDF and 3D; layout mirrors ImageModal.
+// Single-file 3D upload modal; layout mirrors ImageModal.
 'use client'
 
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
-import { Box, CheckIcon, FileText } from 'lucide-react'
+import { Box, CheckIcon } from 'lucide-react'
 import { Button } from '@/components'
 import { artworkService } from '@/services/artwork.service'
 import { MEDIA_RULES, fileExtension, formatBytes, validateMediaFile } from '@/lib/media-rules'
 import { useDragOver } from '../hooks/use-drag-over'
 import { ErrorMsg, DropZone, ModalCloseBtn, UploadingSpinner } from './modal-primitives'
-import { ACCEPTED_3D_EXTENSIONS, ACCEPTED_PDF_EXTENSIONS } from '../types'
+import { ACCEPTED_3D_EXTENSIONS } from '../types'
 import type { UploadedFile } from '../types'
 
-type FileKind = 'PDF' | 'THREE_D'
+type FileKind = 'THREE_D'
 type Step = 'drop' | 'success'
 
 interface FileModalConfig {
@@ -23,21 +23,12 @@ interface FileModalConfig {
   successTitle: string
   uploading:    string
   accept:       string
-  Icon:         typeof FileText
+  Icon:         typeof Box
 }
 
 const MB = 1024 * 1024
 
 const CONFIG: Record<FileKind, FileModalConfig> = {
-  PDF: {
-    title:        'Upload PDF',
-    dropTitle:    'PDF',
-    subtitle:     'PDF',
-    successTitle: 'PDF Upload Successful',
-    uploading:    'Uploading PDF',
-    accept:       ACCEPTED_PDF_EXTENSIONS,
-    Icon:         FileText,
-  },
   THREE_D: {
     title:        'Upload 3D Model',
     dropTitle:    '3D model',
@@ -200,7 +191,7 @@ export function FileUploadModal({ kind, onClose, onSaved }: FileUploadModalProps
   }
 
   const thumbnailUrl = uploadedFile?.uploadedAsset?.thumbnail_url
-  const showThumbnail = kind === 'PDF' && Boolean(thumbnailUrl) && !previewFailed
+  const showThumbnail = Boolean(thumbnailUrl) && !previewFailed
 
   return (
     <div className="relative bg-white rounded-2xl border border-[#E6E8EB] flex flex-col justify-center items-center gap-y-14 py-16 px-10" style={{ width: 564, height: '75%' }}>
@@ -257,9 +248,6 @@ export function FileUploadModal({ kind, onClose, onSaved }: FileUploadModalProps
   )
 }
 
-export const PdfModal = (props: Omit<FileUploadModalProps, 'kind'>) => (
-  <FileUploadModal kind="PDF" {...props} />
-)
 
 export const ThreeDModal = (props: Omit<FileUploadModalProps, 'kind'>) => (
   <FileUploadModal kind="THREE_D" {...props} />

@@ -19,14 +19,14 @@ export default function UploadFlowLayout({
 
     return (
         <div className="h-full w-full bg-white flex flex-col overflow-hidden">
-            <div className="h-full w-full px-8 py-8 flex gap-8 overflow-hidden">
+            <div className="h-full w-full px-4 py-4 lg:px-8 lg:py-8 flex flex-col lg:flex-row gap-8 overflow-hidden">
                 
                 {/* Left Workspace */}
-                <div className="h-screen w-full min-w-0 flex-1 overflow-y-auto scrollbar-hide">
+                <div className="w-full min-w-0 lg:h-screen lg:flex-1 lg:overflow-y-auto scrollbar-hide">
                     {!leftWorkspace ? <UploadArtIndex /> : leftWorkspace }
                 </div>
                 
-                <div className="h-screen w-md shrink-0 overflow-y-auto scrollbar-hide pb-12 [&>*]:min-h-full">
+                <div className="w-full shrink-0 pb-28 lg:h-screen lg:w-md lg:overflow-y-auto lg:pb-12 lg:[&>*]:min-h-full scrollbar-hide">
                     {ActiveStepComponent}
                 </div>
 

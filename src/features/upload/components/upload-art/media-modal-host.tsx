@@ -5,7 +5,7 @@ import { assetFromLink, assetFromUpload } from './asset-factory'
 import { ImageModal } from './modals/image-modal'
 import { VideoModal } from './modals/video-modal'
 import { EmbedModal } from './modals/link-modals'
-import { PdfModal, ThreeDModal } from './modals/file-upload-modal'
+import { ThreeDModal } from './modals/file-upload-modal'
 import { ModalBackdrop } from './modals/modal-primitives'
 import type { DraftAsset, ModalKind } from './types'
 
@@ -33,9 +33,6 @@ export function MediaModalHost({ modal, onClose, onAssets }: MediaModalHostProps
       )}
       {modal === 'embed' && (
         <EmbedModal onClose={onClose} onSaved={(url) => emit([assetFromLink(url)])} />
-      )}
-      {modal === 'pdf' && (
-        <PdfModal onClose={onClose} onSaved={(file) => emit([assetFromUpload(file, 'PDF')])} />
       )}
       {modal === '3d' && (
         <ThreeDModal onClose={onClose} onSaved={(file) => emit([assetFromUpload(file, 'THREE_D')])} />
